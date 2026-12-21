@@ -36,6 +36,8 @@ def load_items():
     for t in data["topics"]:
         typ = t.get("type")
         voices = ALL if not typ else DUO
+        for k, (de, _en) in enumerate(t.get("summary", [])):
+            items[f"{t['id']}/sum_{k}"] = (de, ALL)
         for si, (head, _head_en, sents) in enumerate(t["sections"]):
             if not typ:
                 items[f"{t['id']}/{si}_p"] = (f"Punkt {si + 1}: {head}. Bitte sprich jetzt.", ALL)
@@ -44,6 +46,16 @@ def load_items():
             for k, (de, _en) in enumerate(sents):
                 items[f"{t['id']}/{si}_{k}"] = (de, voices)
     return items
+
+
+def text_hash(text):
+    """FNV-1a over UTF-16 code units: the same function as textHash() in index.html."""
+    h = 0x811C9DC5
+    b = text.encode("utf-16-le")
+    for i in range(0, len(b), 2):
+        h ^= b[i] | (b[i + 1] << 8)
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return format(h, "x")
 
 
 async def record(text, voice, path):
@@ -101,6 +113,9 @@ async def main():
     json.dump(new_manifest, open(man_path, "w"), ensure_ascii=False)
     with open(os.path.join(AUDIO, "timings.js"), "w", encoding="utf-8") as f:
         f.write("window.TIMINGS=" + json.dumps(out, separators=(",", ":")) + ";\n")
+        # fingerprint of the exact text of every recording that exists; the page only plays a recording whose text matches
+        th = {k: text_hash(text) for k, (text, _v) in items.items() if any(k in out[v] for v in out)}
+        f.write("window.TH=" + json.dumps(th, separators=(",", ":")) + ";\n")
     print(f"Recorded {made} clips, {remaining} still to do, {failed} failed.")
     if remaining:
         sys.exit(3)
