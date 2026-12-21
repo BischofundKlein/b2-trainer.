@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B2 Mündlich – Handy</title>
+<meta name="theme-color" content="#211c17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="B2 Handy">
+<link rel="manifest" href="handy.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f7f3ec;--card:#fffdf9;--ink:#1f1b16;--muted:#6f665b;--line:#e6ddd0;--accent:#8b2e2e;--accent-soft:#f3e3df;--ok:#2f6b4f;--ok-soft:#e1efe7;--hl:#ffe08a;--dark:#211c17;--gold:#e0a26b;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:17px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+/* app bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--dark);color:#efe6d8;padding:calc(var(--top) + 10px) 12px 10px;display:flex;align-items:center;gap:8px}
+.bar h1{font-family:Fraunces,serif;font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}
+.ib:active{background:#3a2f27}
+.pill{border:1px solid #5a4a3c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;flex:none}
+.pill.on{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+/* tabs */
+.tabs{display:flex;gap:6px;padding:12px 12px 4px;position:sticky;top:calc(var(--top) + 62px);z-index:15;background:var(--paper)}
+.tabs button{flex:1;padding:10px 4px;border-radius:12px;background:#ece4d8;font-weight:700;font-size:14.5px;line-height:1.2}
+.tabs button small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.tabs button.on{background:var(--accent);color:#fff}.tabs button.on small{color:#f3d6cf}
+main{padding:10px 12px calc(var(--bot) + 180px)}
+/* list */
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.card:active{background:#f6efe5}
+.card .t{font-weight:700;font-size:16px;line-height:1.3}
+.card .e{font-size:13.5px;color:var(--muted);margin-top:2px}
+.card .pg{height:5px;border-radius:5px;background:#ece4d8;margin-top:10px;overflow:hidden}
+.card .pg i{display:block;height:100%;background:var(--ok)}
+.card .n{float:right;font-size:12.5px;color:var(--muted);font-weight:600;margin-left:8px}
+.hint{font-size:14px;color:var(--muted);margin:4px 2px 12px}
+/* topic */
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-top:6px}
+h2.title{font-family:Fraunces,serif;font-size:25px;line-height:1.2;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.box.sum{border:2px solid var(--gold)}
+.box.task{border-left:5px solid var(--accent)}
+.box.done{border-color:#a9cbb8;background:#fbfefc}
+.bh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.done .num{background:var(--ok-soft);color:var(--ok)}
+.bt{flex:1;font-family:Fraunces,serif;font-weight:600;font-size:18px;line-height:1.25}
+.bt small{display:block;font-family:Inter,sans-serif;font-size:12.5px;font-weight:400;color:var(--muted)}
+.chk{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;background:#fff;flex:none}
+.done .chk{background:var(--ok);color:#fff;border-color:var(--ok)}
+.s{display:flex;gap:8px;align-items:flex-start;padding:7px 6px;margin:2px -6px;border-radius:12px;transition:background .2s}
+.s.cur{background:#fff4d1}
+.s .pl{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);flex:none;display:grid;place-items:center;font-size:13px;margin-top:1px}
+.s .tx{flex:1;font-size:17.5px;line-height:1.6}
+.s.q .tx{color:var(--accent);font-weight:500}
+.en{display:none;font-size:14px;color:var(--muted);font-style:italic;margin-top:2px}
+.showen .en{display:block}
+.w{border-radius:4px;padding:0 1px}
+.w.kw{color:var(--accent);font-weight:700}
+.w.sp{background:var(--hl)}
+.w:active{background:var(--hl)}
+.hide .tx{filter:blur(6px)}
+/* chat (Teil 3) */
+.turn{max-width:92%;border-radius:18px;padding:8px 12px 6px;margin-bottom:10px;background:var(--card);border:1px solid var(--line)}
+.turn.b{margin-left:auto;background:#f1e9dd}
+.turn .who{font-size:12.5px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.turn .who i{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px}
+.turn.b .who i{background:var(--ok)}
+/* player */
+.player{position:fixed;left:8px;right:8px;bottom:calc(var(--bot) + 8px);z-index:30;background:var(--dark);color:#efe6d8;border-radius:22px;padding:8px 10px 10px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:none}
+.player.show{display:block}
+.pnow{font-size:13px;color:#cdbba7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 6px 6px;min-height:22px}
+.pnow b{color:var(--gold)}
+.prow{display:flex;align-items:center;gap:6px}
+.prow .ib{font-size:18px}
+.play{width:52px;height:52px;border-radius:50%;background:var(--gold);color:var(--dark);font-size:22px;display:grid;place-items:center;flex:none}
+.prow{justify-content:center;gap:18px}
+.mode{display:flex;gap:6px;margin-top:8px}
+.mode button{flex:1;white-space:nowrap;border:1px solid #5a4a3c;border-radius:999px;padding:7px 6px;font-size:13.5px;font-weight:600}
+.mode button.on{background:#efe6d8;color:var(--dark)}
+.count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:40;background:rgba(33,28,23,.94);color:#fff;border-radius:22px;padding:18px 24px;text-align:center;display:none;min-width:230px}
+.count.show{display:block}
+.count .big{font-size:46px;font-weight:700;color:var(--gold);line-height:1.1}
+.count button{margin-top:8px;border:1px solid #5a4a3c;border-radius:999px;padding:6px 14px;font-size:14px}
+/* sheets */
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none}
+.shade.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px calc(var(--bot) + 18px);transform:translateY(110%);transition:transform .22s ease}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:#ddd;margin:0 auto 10px}
+.sheet .wd{font-family:Fraunces,serif;font-size:28px;font-weight:700}
+.sheet .mean{font-size:19px;color:var(--accent);font-weight:600;margin:2px 0 10px}
+.sheet .mean.none{color:var(--muted);font-weight:400;font-size:15px}
+.sheet .ctx{font-size:14.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.sheet .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sheet .acts a,.sheet .acts button{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:14.5px;font-weight:600;color:var(--accent);text-decoration:none}
+.opt h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:600;font-size:15px}
+.chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px}
+.err{padding:30px 10px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button class="ib" id="back" aria-label="Zurück" style="visibility:hidden">←</button>
+  <h1 id="ttl">B2 Mündlich</h1>
+  <button class="pill" id="enBtn">EN</button>
+  <button class="ib" id="setBtn" aria-label="Einstellungen">⚙︎</button>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"><div class="err">Wird geladen …</div></main>
+
+<div class="player" id="player">
+  <div class="pnow" id="pnow"></div>
+  <div class="prow">
+    <button class="ib" id="prev" aria-label="Zurück">⏮</button>
+    <button class="play" id="playBtn" aria-label="Abspielen">▶</button>
+    <button class="ib" id="next" aria-label="Weiter">⏭</button>
+  </div>
+  <div class="mode" id="modes"></div>
+</div>
+<div class="count" id="count"><div id="cLabel">Jetzt du!</div><div class="big" id="cNum">10</div><button id="cSkip">Weiter ⏭</button></div>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="wordSheet"><div class="grab"></div><div class="wd"></div><div class="mean"></div><div class="ctx"></div><div class="acts"></div></div>
+<div class="sheet opt" id="setSheet"><div class="grab"></div>
+  <h3>Stimme (Teil 2)</h3><div class="chips" id="voiceChips"></div>
+  <h3>Tempo</h3><div class="chips" id="rateChips"></div>
+  <h3>Pause zum Sprechen</h3><div class="chips" id="pauseChips"></div>
+  <div class="note">In Teil 3 spricht Florian Person A und Seraphina Person B.<br>Die Handy-Version benutzt dieselben Texte und Aufnahmen wie die große Version: <a href="./">zur großen Version</a>.</div>
+</div>
+
+<script src="audio/timings.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WORD_RE = /[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+                set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+let TOPICS = [], DICT = {}, done = store.get("b2done", {}), showEn = store.get("m_en", false);
+let tab = store.get("m_tab", "disc"), cur = -1;
+let opts = Object.assign({ voice:"seraphina", rate:1, pause:1 }, store.get("m_opts", {}));
+
+/* ---------- load the same data as the main page ---------- */
+async function load(){
+  try {
+    const html = await (await fetch("index.html", {cache:"no-cache"})).text();
+    const m = html.match(/<script type="application\/json" id="data">\n([\s\S]*?)\n<\/script>/);
+    TOPICS = JSON.parse(m[1].replace(/<\\\//g, "</")).topics;
+    const a = html.indexOf("const DICT = {"), b = html.indexOf("};", a);
+    try { DICT = JSON.parse(html.slice(a + 13, b + 1)); } catch(e){ DICT = {}; }
+  } catch(e){
+    $("#main").innerHTML = `<div class="err">Die Daten konnten nicht geladen werden.<br>Bitte Internet prüfen und neu laden.</div>`; return;
+  }
+  route(); addEventListener("hashchange", route);
+}
+const kind = t => t.type || "disc";
+const ofTab = k => TOPICS.map((t,i)=>[t,i]).filter(([t])=>kind(t)===k);
+
+/* ---------- text helpers ---------- */
+function kwRanges(text){
+  const r = [], re = /Meiner Meinung nach|Bezüglich|\b(?:betrifft|angeht)\b/g; let m;
+  while ((m = re.exec(text))) r.push([m.index, m.index + m[0].length]);
+  if (/^Was\b/.test(text) && /\b(betrifft|angeht)\b/.test(text)) r.push([0,3]);
+  return r;
+}
+function wrap(text, ctx){
+  const kr = kwRanges(text); let out = "", last = 0, m; WORD_RE.lastIndex = 0;
+  while ((m = WORD_RE.exec(text))) {
+    out += esc(text.slice(last, m.index));
+    const kw = kr.some(([a,b])=>m.index>=a && m.index<b);
+    out += `<span class="w${kw?' kw':''}" data-s="${m.index}" data-e="${m.index+m[0].length}" data-c="${esc(ctx)}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+function lookup(word){
+  const w = word.toLowerCase(); if (DICT[w]) return DICT[w];
+  for (const suf of ["en","em","er","es","e","n","s"]) if (w.endsWith(suf) && DICT[w.slice(0,-suf.length)]) return DICT[w.slice(0,-suf.length)];
+  for (const add of ["e","en","n"]) if (DICT[w+add]) return DICT[w+add];
+  return null;
+}
+function textHash(str){ let h = 0x811c9dc5; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }
+
+/* ---------- screens ---------- */
+function setBar(title, back){ $("#ttl").textContent = title; $("#back").style.visibility = back ? "visible" : "hidden"; }
+function route(){
+  stop();
+  const id = decodeURIComponent(location.hash.slice(1));
+  const i = TOPICS.findIndex(t=>t.id===id);
+  if (i >= 0) { cur = i; tab = kind(TOPICS[i]); renderTopic(); }
+  else { cur = -1; renderHome(); }
+  window.scrollTo(0,0);
+}
+function renderTabs(){
+  const T = [["disc","Teil 2","Diskussion"],["plan","Teil 3","Problemlösung"],["blocks","♻","Bausteine"]];
+  $("#tabs").style.display = cur < 0 ? "flex" : "none";
+  $("#tabs").innerHTML = T.map(([k,a,b])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${a}<small>${b}</small></button>`).join("");
+}
+function renderHome(){
+  setBar("B2 Mündlich", false); renderTabs(); $("#player").classList.remove("show");
+  const list = ofTab(tab);
+  if (tab === "blocks") { const i = list[0][1]; location.hash = TOPICS[i].id; return; }
+  let h = `<p class="hint">${tab==="disc" ? "17 Themen · tippe ein Thema an" : "47 Aufgaben · Person A und Person B"}</p>`;
+  list.forEach(([t,i],n)=>{
+    const N = t.sections.length, p = t.sections.filter((_,si)=>done[t.id+":"+si]).length;
+    h += `<button class="card" data-go="${esc(t.id)}"><span class="n">${p}/${N}</span><div class="t">${n+1}. ${esc(t.title)}</div><div class="e">${esc(t.en)}</div><div class="pg"><i style="width:${p/N*100}%"></i></div></button>`;
+  });
+  $("#main").innerHTML = h;
+}
+function sentHTML(si, k, de, en, extraCls=""){
+  return `<div class="s ${/\?\s*$/.test(de)?'q':''} ${extraCls}" id="s-${si}-${k}"><button class="pl" data-play="${si}|${k}" aria-label="Vorlesen">▶</button><div class="tx">${wrap(de, si+"|"+k)}<div class="en">${esc(en)}</div></div></div>`;
+}
+function renderTopic(keep){
+  const t = TOPICS[cur], k = kind(t);
+  setBar(k==="disc" ? "Teil 2 · Diskussion" : k==="plan" ? "Teil 3 · Problemlösung" : "Bausteine", true); renderTabs();
+  let h = `<div class="${showEn?'showen':''}">`;
+  if (k==="disc") {
+    const list = ofTab("disc");
+    h += `<div class="eyebrow">Thema ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>`;
+    if (t.summary) h += `<div class="box sum"><div class="bh"><div class="num">📝</div><div class="bt">Der Text in Stichpunkten<small>Key points – für Punkt 1</small></div></div>` +
+      t.summary.map(([de,en],j)=>sentHTML("sum",j,de,en)).join("") + `</div>`;
+    t.sections.forEach(([head,headEn,ss],si)=>{
+      const d = done[t.id+":"+si];
+      h += `<div class="box ${d?'done':''}"><div class="bh"><div class="num">${si+1}</div><div class="bt">${esc(head)}<small>${esc(headEn)}</small></div><button class="chk" data-done="${si}">${d?'✓':'Gelernt?'}</button></div>` +
+        ss.map(([de,en],j)=>sentHTML(si,j,de,en)).join("") + `</div>`;
+    });
+  } else if (k==="plan") {
+    const list = ofTab("plan");
+    h += `<div class="eyebrow">Aufgabe ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>
+      <div class="box task"><b>Aufgabe:</b> ${wrap(t.task,"task")}<div class="en">${esc(t.task_en)}</div></div>`;
+    t.sections.forEach(([who,_w,ss],si)=>{
+      const b = who==="Person B", d = done[t.id+":"+si];
+      h += `<div class="turn ${b?'b':''}" id="turn-${si}"><div class="who"><i>${b?'B':'A'}</i>${who}<span style="flex:1"></span><button class="chk" data-done="${si}" style="padding:2px 8px;font-size:12px">${d?'✓':'Gelernt?'}</button></div>` +
+        ss.map(([de,en],j)=>sentHTML(si,j,de,en,(mode==="exam" && b)?"hide":"")).join("") + `</div>`;
+    });
+  } else {
+    h += `<h2 class="title">♻ Bausteine</h2><p class="sub">Sätze, die in vielen Aufgaben passen</p>`;
+    t.sections.forEach(([n,ne,ss],si)=>{
+      h += `<div class="box"><div class="bh"><div class="num">♻</div><div class="bt">${esc(n)}<small>${esc(ne)}</small></div></div>` + ss.map(([de,en],j)=>sentHTML(si,j,de,en)).join("") + `</div>`;
+    });
+  }
+  $("#main").innerHTML = h + `</div>`;
+  renderModes(); buildQueue(); if (!keep) qi = 0; qi = Math.min(qi, queue.length-1); showNow();
+  $("#player").classList.add("show");
+}
+
+/* ---------- audio ---------- */
+const audio = new Audio(); audio.preload = "auto";
+let rafId = 0, playing = false, token = 0, qi = 0, queue = [], mode = "read", timer = null;
+const REC = window.TIMINGS || null;
+function voiceFor(t, si){
+  const k = kind(t);
+  if (k==="plan") return t.sections[si][0]==="Person A" ? "florian" : "seraphina";
+  if (k==="blocks") return "seraphina";
+  return opts.voice;
+}
+function speakTTS(text, onWord, onEnd){
+  if (!("speechSynthesis" in window)) { setTimeout(onEnd, 1500); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = opts.rate;
+  const v = speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang)).sort((a,b)=>(/natural|neural/i.test(b.name))-(/natural|neural/i.test(a.name)))[0];
+  if (v) u.voice = v;
+  u.onboundary = e => onWord && onWord(e.charIndex);
+  u.onend = onEnd; u.onerror = onEnd;
+  speechSynthesis.speak(u);
+}
+function say(key, text, voice, onWord, onEnd){
+  stopSound();
+  const v = (REC && REC[voice] && REC[voice][key]) ? voice : (REC && REC.seraphina && REC.seraphina[key] ? "seraphina" : null);
+  const ok = v && (!window.TH || window.TH[key] === textHash(text));
+  if (!ok) { speakTTS(text, onWord, onEnd); return; }
+  const tm = REC[v][key];
+  audio.src = "audio/" + v + "/" + key + ".mp3"; audio.playbackRate = opts.rate;
+  let fin = false;
+  audio.onended = () => { if (fin) return; fin = true; cancelAnimationFrame(rafId); onEnd(); };
+  audio.onerror = () => { if (fin) return; fin = true; speakTTS(text, onWord, onEnd); };
+  const tick = () => {
+    const ms = audio.currentTime * 1000; let idx = -1;
+    for (const [c,t] of tm) { if (t <= ms + 60) idx = c; else break; }
+    if (idx >= 0 && onWord) onWord(idx);
+    if (!audio.paused) rafId = requestAnimationFrame(tick);
+  };
+  audio.onplay = () => { rafId = requestAnimationFrame(tick); };
+  audio.play().catch(() => audio.onerror());
+}
+function stopSound(){
+  audio.onended = audio.onerror = null; audio.pause(); cancelAnimationFrame(rafId);
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+/* ---------- queue & player ---------- */
+const MODES = { disc:[["read","Lesen"],["shadow","Nachsprechen"],["exam","Prüfung"]],
+                plan:[["read","Lesen"],["shadow","Nachsprechen"],["exam","Ich bin B"]],
+                blocks:[["read","Lesen"],["shadow","Nachsprechen"]] };
+function renderModes(){
+  const list = MODES[kind(TOPICS[cur])]; if (!list.some(([m])=>m===mode)) mode = "read";
+  $("#modes").innerHTML = list.map(([m,l])=>`<button class="${m===mode?'on':''}" data-mode="${m}">${l}</button>`).join("");
+}
+function buildQueue(){
+  const t = TOPICS[cur], k = kind(t); queue = [];
+  if (k==="disc" && mode!=="exam" && t.summary) t.summary.forEach(([de],j)=>queue.push({key:`${t.id}/sum_${j}`, de, si:"sum", k:j}));
+  t.sections.forEach(([head,_h,ss],si)=>{
+    if (mode==="exam" && k==="disc") queue.push({key:`${t.id}/${si}_p`, de:`Punkt ${si+1}: ${head}. Bitte sprich jetzt.`, si, k:-1, prompt:true, wait:45});
+    if (mode==="exam" && k==="plan" && head==="Person B") queue.push({key:`${t.id}/${si}_p`, de:"Du bist Person B. Bitte antworte jetzt.", si, k:-1, prompt:true, wait:25});
+    ss.forEach(([de],j)=>queue.push({key:`${t.id}/${si}_${j}`, de, si, k:j}));
+  });
+}
+function elOf(it){ return it.k < 0 ? (document.getElementById("turn-"+it.si) || document.getElementById("s-"+it.si+"-0")) : document.getElementById(`s-${it.si}-${it.k}`); }
+function showNow(){
+  const it = queue[qi]; if (!it) return;
+  document.querySelectorAll(".s.cur").forEach(e=>e.classList.remove("cur"));
+  const el = elOf(it);
+  if (el && it.k >= 0) { el.classList.add("cur"); el.classList.remove("hide"); }
+  if (el && playing) el.scrollIntoView({behavior:"smooth", block:"center"});
+  $("#pnow").innerHTML = `<b>${qi+1}/${queue.length}</b> · ${esc(it.de)}`;
+  $("#playBtn").textContent = playing ? "⏸" : "▶";
+  if ("mediaSession" in navigator) {
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: it.de, artist: TOPICS[cur].title, album: "B2 Mündlich" }); } catch(e){}
+  }
+}
+function runItem(){
+  const tok = ++token, it = queue[qi], t = TOPICS[cur];
+  showNow();
+  const spans = it.k >= 0 ? [...(elOf(it)?.querySelectorAll(".w") || [])] : [];
+  const onWord = i => spans.forEach(s => s.classList.toggle("sp", +s.dataset.s <= i && i < +s.dataset.e));
+  say(it.key, it.de, it.si==="sum" ? opts.voice : voiceFor(t, it.si), onWord, () => {
+    spans.forEach(s=>s.classList.remove("sp"));
+    if (tok !== token) return;
+    if (it.prompt) return countdown(tok, it.wait * opts.pause, "Jetzt du – sprich frei!");
+    if (mode==="shadow") return countdown(tok, Math.ceil((it.de.split(/\s+/).length*0.55 + 2) * opts.pause), "Jetzt du – nachsprechen");
+    setTimeout(()=>{ if (tok===token) advance(); }, 450);
+  });
+}
+function countdown(tok, n, label){
+  n = Math.max(3, Math.round(n));
+  $("#cLabel").textContent = label; $("#cNum").textContent = n; $("#count").classList.add("show");
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    if (tok !== token) { clearInterval(timer); return; }
+    $("#cNum").textContent = --n;
+    if (n <= 0) { clearInterval(timer); $("#count").classList.remove("show"); advance(); }
+  }, 1000);
+}
+function advance(){
+  if (qi < queue.length - 1) { qi++; runItem(); }
+  else { stop(); $("#pnow").innerHTML = "<b>Fertig! 🎉</b> Gut gemacht."; }
+}
+function play(){ if (!queue.length) return; playing = true; runItem(); }
+function stop(){ playing = false; token++; clearInterval(timer); stopSound(); $("#count").classList.remove("show"); $("#playBtn").textContent = "▶"; document.querySelectorAll(".w.sp").forEach(e=>e.classList.remove("sp")); }
+function jump(d){ const was = playing; stop(); qi = Math.min(queue.length-1, Math.max(0, qi + d)); if (was) play(); else showNow(); }
+if ("mediaSession" in navigator) {
+  try {
+    navigator.mediaSession.setActionHandler("play", play);
+    navigator.mediaSession.setActionHandler("pause", stop);
+    navigator.mediaSession.setActionHandler("nexttrack", ()=>jump(1));
+    navigator.mediaSession.setActionHandler("previoustrack", ()=>jump(-1));
+  } catch(e){}
+}
+
+/* ---------- sheets ---------- */
+function openSheet(id){ $("#shade").classList.add("show"); $(id).classList.add("show"); }
+function closeSheets(){ $("#shade").classList.remove("show"); document.querySelectorAll(".sheet.show").forEach(s=>s.classList.remove("show")); }
+function ctxEn(c){
+  const t = TOPICS[cur]; if (!t) return "";
+  if (c==="t") return t.en; if (c==="task") return t.task_en || "";
+  const [si,k] = c.split("|");
+  if (si==="sum") return t.summary[+k][1];
+  return t.sections[+si][2][+k][1];
+}
+function showWord(w){
+  const word = w.textContent, g = lookup(word), sh = $("#wordSheet");
+  sh.querySelector(".wd").textContent = word;
+  const m = sh.querySelector(".mean"); m.textContent = g || "Nicht im Wörterbuch – siehe Satz unten"; m.className = "mean" + (g ? "" : " none");
+  sh.querySelector(".ctx").innerHTML = "<b>Satz:</b> " + esc(ctxEn(w.dataset.c));
+  const q = encodeURIComponent(word);
+  sh.querySelector(".acts").innerHTML = `<button data-sayword="${esc(word)}">🔊 Aussprache</button><a href="https://translate.google.com/?sl=de&tl=en&text=${q}" target="_blank" rel="noopener">Google ↗</a><a href="https://www.dict.cc/?s=${q}" target="_blank" rel="noopener">dict.cc ↗</a>`;
+  openSheet("#wordSheet");
+}
+function renderSettings(){
+  const V = [["seraphina","Seraphina"],["florian","Florian"],["katja","Katja"],["conrad","Conrad"]];
+  $("#voiceChips").innerHTML = V.map(([v,l])=>`<button class="${opts.voice===v?'on':''}" data-opt="voice" data-v="${v}">${l}</button>`).join("");
+  $("#rateChips").innerHTML = [0.85,1,1.15].map(r=>`<button class="${opts.rate===r?'on':''}" data-opt="rate" data-v="${r}">${r}×</button>`).join("");
+  $("#pauseChips").innerHTML = [[0.7,"Kurz"],[1,"Normal"],[1.5,"Lang"]].map(([r,l])=>`<button class="${opts.pause===r?'on':''}" data-opt="pause" data-v="${r}">${l}</button>`).join("");
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
+  const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; store.set("m_tab", tab); renderHome(); return; }
+  const pl = e.target.closest("[data-play]");
+  if (pl) { const [si,k] = pl.dataset.play.split("|"); const i = queue.findIndex(x=>String(x.si)===si && x.k===+k); if (i>=0){ stop(); qi = i; play(); } return; }
+  const w = e.target.closest(".w"); if (w && !e.target.closest(".sheet")) { showWord(w); return; }
+  const d = e.target.closest("[data-done]");
+  if (d) { const key = TOPICS[cur].id+":"+d.dataset.done; done[key] = !done[key]; store.set("b2done", done); const y = scrollY; renderTopic(true); scrollTo(0,y); return; }
+  const md = e.target.closest("[data-mode]");
+  if (md) { stop(); mode = md.dataset.mode; const y = scrollY; renderTopic(); scrollTo(0,y); return; }
+  const sw = e.target.closest("[data-sayword]"); if (sw) { speakTTS(sw.dataset.sayword, null, ()=>{}); return; }
+  const op = e.target.closest("[data-opt]");
+  if (op) { opts[op.dataset.opt] = op.dataset.opt==="voice" ? op.dataset.v : +op.dataset.v; store.set("m_opts", opts); audio.playbackRate = opts.rate; renderSettings(); return; }
+});
+$("#shade").onclick = closeSheets;
+$("#back").onclick = () => { location.hash = ""; };
+$("#setBtn").onclick = () => { renderSettings(); openSheet("#setSheet"); };
+$("#enBtn").onclick = () => { showEn = !showEn; store.set("m_en", showEn); $("#enBtn").classList.toggle("on", showEn); document.querySelector("#main > div")?.classList.toggle("showen", showEn); };
+$("#enBtn").classList.toggle("on", showEn);
+$("#playBtn").onclick = () => playing ? stop() : play();
+$("#prev").onclick = () => jump(-1);
+$("#next").onclick = () => jump(1);
+$("#cSkip").onclick = () => { clearInterval(timer); $("#count").classList.remove("show"); advance(); };
+let sy = 0;
+document.querySelectorAll(".sheet").forEach(sh=>{
+  sh.addEventListener("touchstart", e=>{ sy = e.touches[0].clientY; }, {passive:true});
+  sh.addEventListener("touchend", e=>{ if (e.changedTouches[0].clientY - sy > 60) closeSheets(); }, {passive:true});
+});
+load();
+</script>
+</body>
+</html>
