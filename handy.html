@@ -140,6 +140,7 @@ h2.title{font-family:Fraunces,serif;font-size:25px;line-height:1.2;margin:4px 0 
 </div>
 
 <script src="audio/timings.js"></script>
+<script src="learn.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -148,7 +149,7 @@ const WORD_RE = /[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 let TOPICS = [], DICT = {}, done = store.get("b2done", {}), showEn = store.get("m_en", false);
-let tab = store.get("m_tab", "disc"), cur = -1;
+let tab = store.get("m_tab", "disc"), cur = -1, view = "disc";
 let opts = Object.assign({ voice:"seraphina", rate:1, pause:1 }, store.get("m_opts", {}));
 
 /* ---------- load the same data as the main page ---------- */
@@ -227,7 +228,14 @@ function renderTopic(keep){
   let h = `<div class="${showEn?'showen':''}">`;
   if (k==="disc") {
     const list = ofTab("disc");
-    h += `<div class="eyebrow">Thema ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>`;
+    h += `<div class="eyebrow">Thema ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>
+      <div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
+    if (view === "learn" && t.learn) {
+      $("#main").innerHTML = h + `<div id="learnBox"></div></div>`;
+      $("#player").classList.remove("show");
+      LEARN.render($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
+      return;
+    }
     if (t.summary) h += `<div class="box sum"><div class="bh"><div class="num">📝</div><div class="bt">Der Text in Stichpunkten<small>Key points – für Punkt 1</small></div></div>` +
       t.summary.map(([de,en],j)=>sentHTML("sum",j,de,en)).join("") + `</div>`;
     t.sections.forEach(([head,headEn,ss],si)=>{
@@ -374,6 +382,7 @@ function closeSheets(){ $("#shade").classList.remove("show"); document.querySele
 function ctxEn(c){
   const t = TOPICS[cur]; if (!t) return "";
   if (c==="t") return t.en; if (c==="task") return t.task_en || "";
+  if (c.startsWith("L|")) return (window.LEARN_EN||[])[+c.slice(2)] || "";
   const [si,k] = c.split("|");
   if (si==="sum") return t.summary[+k][1];
   return t.sections[+si][2][+k][1];
@@ -397,6 +406,7 @@ function renderSettings(){
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { location.hash = g.dataset.go; return; }
+  const vw = e.target.closest("[data-view]"); if (vw) { stop(); if (window.LEARN) LEARN.stop(); view = vw.dataset.view; renderTopic(); return; }
   const tb = e.target.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; store.set("m_tab", tab); renderHome(); return; }
   const pl = e.target.closest("[data-play]");
   if (pl) { const [si,k] = pl.dataset.play.split("|"); const i = queue.findIndex(x=>String(x.si)===si && x.k===+k); if (i>=0){ stop(); qi = i; play(); } return; }
@@ -412,7 +422,7 @@ document.addEventListener("click", e => {
 $("#shade").onclick = closeSheets;
 $("#back").onclick = () => { location.hash = ""; };
 $("#setBtn").onclick = () => { renderSettings(); openSheet("#setSheet"); };
-$("#enBtn").onclick = () => { showEn = !showEn; store.set("m_en", showEn); $("#enBtn").classList.toggle("on", showEn); document.querySelector("#main > div")?.classList.toggle("showen", showEn); };
+$("#enBtn").onclick = () => { showEn = !showEn; store.set("m_en", showEn); $("#enBtn").classList.toggle("on", showEn); if (view === "learn" && cur >= 0) { renderTopic(true); return; } document.querySelector("#main > div")?.classList.toggle("showen", showEn); };
 $("#enBtn").classList.toggle("on", showEn);
 $("#playBtn").onclick = () => playing ? stop() : play();
 $("#prev").onclick = () => jump(-1);

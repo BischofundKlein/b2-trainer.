@@ -38,6 +38,17 @@ def load_items():
         voices = ALL if not typ else DUO
         for k, (de, _en) in enumerate(t.get("summary", [])):
             items[f"{t['id']}/sum_{k}"] = (de, ALL)
+        lr = t.get("learn")
+        if lr:
+            S, F, i = ("seraphina",), ("florian",), t["id"]
+            items[f"{i}/L_m"] = (lr["motto"][0], S)
+            for k, f in enumerate(lr["fingers"]): items[f"{i}/L_f{k}"] = (f[1], S)
+            for k, w in enumerate(lr["words"]):
+                items[f"{i}/L_v{k}"] = (w["say"], S)
+                items[f"{i}/L_w{k}"] = (w["ex"], S)
+            for k, q in enumerate(lr["qa"]):
+                items[f"{i}/L_q{k}"] = (q[0], F)
+                items[f"{i}/L_a{k}"] = (q[2], S)
         for si, (head, _head_en, sents) in enumerate(t["sections"]):
             if not typ:
                 items[f"{t['id']}/{si}_p"] = (f"Punkt {si + 1}: {head}. Bitte sprich jetzt.", ALL)
