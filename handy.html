@@ -229,11 +229,11 @@ function renderTopic(keep){
   if (k==="disc") {
     const list = ofTab("disc");
     h += `<div class="eyebrow">Thema ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>
-      <div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
-    if (view === "learn" && t.learn) {
+      <div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='point'?'on':''}" data-view="point">🎯 Kurz</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
+    if ((view === "learn" && t.learn) || (view === "point" && t.point)) {
       $("#main").innerHTML = h + `<div id="learnBox"></div></div>`;
       $("#player").classList.remove("show");
-      LEARN.render($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
+      LEARN[view === "point" ? "renderPoint" : "render"]($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
       return;
     }
     if (t.summary) h += `<div class="box sum"><div class="bh"><div class="num">📝</div><div class="bt">Der Text in Stichpunkten<small>Key points – für Punkt 1</small></div></div>` +
@@ -422,7 +422,7 @@ document.addEventListener("click", e => {
 $("#shade").onclick = closeSheets;
 $("#back").onclick = () => { location.hash = ""; };
 $("#setBtn").onclick = () => { renderSettings(); openSheet("#setSheet"); };
-$("#enBtn").onclick = () => { showEn = !showEn; store.set("m_en", showEn); $("#enBtn").classList.toggle("on", showEn); if (view === "learn" && cur >= 0) { renderTopic(true); return; } document.querySelector("#main > div")?.classList.toggle("showen", showEn); };
+$("#enBtn").onclick = () => { showEn = !showEn; store.set("m_en", showEn); $("#enBtn").classList.toggle("on", showEn); if (view !== "disc" && cur >= 0) { renderTopic(true); return; } document.querySelector("#main > div")?.classList.toggle("showen", showEn); };
 $("#enBtn").classList.toggle("on", showEn);
 $("#playBtn").onclick = () => playing ? stop() : play();
 $("#prev").onclick = () => jump(-1);

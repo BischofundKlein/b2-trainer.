@@ -200,6 +200,87 @@ function render(root, t, api){
     }
   });
 }
+
+/* ---------- "Auf den Punkt": 4 short paragraphs, same frames in every topic ---------- */
+const PCSS = `
+.pt-head{background:#fffdf9;border:2px solid #e0a26b;border-radius:18px;padding:14px 18px;margin-bottom:14px}
+.pt-head b{color:#8b2e2e}
+.pt-frames{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin-top:8px}
+.pt-frames span:nth-child(odd){font-weight:700;color:#6f665b}
+.pt-p{background:#fffdf9;border:1px solid #e6ddd0;border-radius:18px;padding:14px 18px;margin-bottom:12px}
+.pt-ph{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.pt-n{width:34px;height:34px;border-radius:50%;background:#8b2e2e;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.pt-t{flex:1;font-family:Fraunces,serif;font-weight:600;font-size:18px;line-height:1.2}
+.pt-t small{display:block;font-family:Inter,sans-serif;font-weight:400;font-size:12.5px;color:#6f665b}
+.pt-s{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:17.5px;line-height:1.6}
+.pt-s .tx{flex:1}
+.pt-s.cur{background:#fff4d1;border-radius:10px}
+.ln-fr{color:#8b2e2e;font-weight:700}
+.pt.starts .pt-s:not(.open) .w:not(.ln-fr){filter:blur(5px)}
+.pt.starts .pt-s{cursor:pointer}
+.pt-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+`;
+const FRAMES = [/^Der Text handelt (von|davon|vom)/,/^Dabei (geht es( vor allem)? um|wohnen|erzählt der Autor)/,/^Erstens steht im Text, dass/,/^Meiner Meinung nach/,/^Zweitens erwähnt der Autor,?( dass)?/,/^Ich bin der Ansicht, dass/,/^Drittens wird im Text gesagt, dass/,/^Ich persönlich finde( es)?/,/^Alles in allem/,/, weil /,/, denn /];
+const PTITLE = [["Worum geht es?","What is the text about?"],["Erster Punkt + meine Meinung","First point + my opinion (weil)"],["Zweiter Punkt + meine Meinung","Second point + my opinion (denn)"],["Dritter Punkt + Meinung + Fazit","Third point + opinion + conclusion"]];
+let pstyle = false;
+function renderPoint(root, t, api){
+  if (!style) { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); style = true; }
+  if (!pstyle) { const st = document.createElement("style"); st.textContent = PCSS; document.head.appendChild(st); pstyle = true; }
+  clearInterval(timer);
+  window.LEARN_EN = [];
+  const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
+  const id = t.id, P = t.point;
+  let h = `<div class="pt" id="ptRoot">
+  <div class="pt-head">🎯 <b>Diskussion auf den Punkt:</b> 4 kurze Absätze – in allen 17 Themen mit denselben Satzanfängen. Lerne die Satzanfänge einmal, dann musst du nur noch den Inhalt einsetzen.
+   <div class="pt-frames"><span>1</span><span>Der Text handelt von … · Dabei geht es um …</span><span>2</span><span>Erstens steht im Text, dass … · Meiner Meinung nach …, weil …</span><span>3</span><span>Zweitens erwähnt der Autor, dass … · Ich bin der Ansicht, dass …, denn …</span><span>4</span><span>Drittens wird im Text gesagt, dass … · Ich persönlich finde … · Alles in allem …</span></div></div>
+  <div class="pt-bar"><button class="ln-b p" data-pt="all">▶ Alles anhören</button><button class="ln-b" data-pt="shadow">🗣️ Nachsprechen</button><button class="ln-b" data-pt="starts">🙈 Nur Satzanfänge</button></div>`;
+  P.forEach((para, pi) => {
+    h += `<div class="pt-p"><div class="pt-ph"><div class="pt-n">${pi+1}</div><div class="pt-t">${PTITLE[pi][0]}<small>${PTITLE[pi][1]}</small></div><button class="ln-say" data-pp="${pi}" aria-label="Absatz anhören">▶</button></div>`;
+    para.forEach(([de, en], k) => {
+      h += `<div class="pt-s" id="pt-${pi}-${k}" data-k="${id}/P_${pi}_${k}"><div class="tx">${api.wrap(de, ctx(en))}${api.en ? `<div class="ln-en">${esc(en)}</div>` : ""}</div><button class="ln-say" data-ps="${pi}|${k}" aria-label="Vorlesen">▶</button></div>`;
+    });
+    h += `</div>`;
+  });
+  root.innerHTML = h + `</div>`;
+  const R = root.querySelector("#ptRoot");
+  // mark the fixed sentence frames
+  R.querySelectorAll(".pt-s").forEach(el => {
+    const [pi, k] = el.id.slice(3).split("-").map(Number), de = P[pi][k][0], rng = [];
+    FRAMES.forEach(re => { for (const m of de.matchAll(new RegExp(re.source, "g"))) rng.push([m.index, m.index + m[0].length]); });
+    el.querySelectorAll(".w").forEach(w => { if (rng.some(([a, b]) => +w.dataset.s >= a && +w.dataset.s < b)) w.classList.add("ln-fr"); });
+  });
+  const items = []; P.forEach((para, pi) => para.forEach((_, k) => items.push([pi, k])));
+  let tok = 0;
+  const playOne = (pi, k, next) => {
+    const el = R.querySelector(`#pt-${pi}-${k}`), spans = [...el.querySelectorAll(".w")];
+    R.querySelectorAll(".pt-s.cur").forEach(x => x.classList.remove("cur")); el.classList.add("cur", "open");
+    api.say(el.dataset.k, P[pi][k][0], "seraphina", i => spans.forEach(s => s.classList.toggle(api.hl, +s.dataset.s <= i && i < +s.dataset.e)),
+      () => { spans.forEach(s => s.classList.remove(api.hl)); next && next(); });
+  };
+  const run = (list, shadow) => {
+    const my = ++tok; clearInterval(timer);
+    const step = n => {
+      if (my !== tok || n >= list.length) { R.querySelectorAll(".pt-s.cur").forEach(x => x.classList.remove("cur")); return; }
+      const [pi, k] = list[n]; R.querySelector(`#pt-${pi}-${k}`).scrollIntoView({ behavior: "smooth", block: "center" });
+      playOne(pi, k, () => { if (my !== tok) return;
+        const wait = shadow ? (P[pi][k][0].split(" ").length * 550 + 1500) : 500;
+        setTimeout(() => step(n + 1), wait); });
+    };
+    step(0);
+  };
+  R.addEventListener("click", e => {
+    const b = e.target.closest("button, .pt-s");
+    if (!b) return;
+    if (b.dataset.ps) { tok++; const [pi, k] = b.dataset.ps.split("|").map(Number); playOne(pi, k); return; }
+    if (b.dataset.pp != null) { run(items.filter(([pi]) => pi === +b.dataset.pp)); return; }
+    if (b.dataset.pt === "all") { run(items); return; }
+    if (b.dataset.pt === "shadow") { run(items, true); return; }
+    if (b.dataset.pt === "starts") { R.classList.toggle("starts"); b.classList.toggle("on"); R.querySelectorAll(".pt-s.open").forEach(x => x.classList.remove("open")); return; }
+    if (b.classList.contains("pt-s") && R.classList.contains("starts")) { b.classList.toggle("open"); }
+  });
+  LEARN._stopPoint = () => { tok++; };
+}
+
 function minute(R, withRec){
   clearInterval(timer);
   const big = R.querySelector("#lnBig"), out = R.querySelector("#lnRec");
@@ -225,5 +306,5 @@ function textOf(t, key){
 }
 function store(id){ try { return JSON.parse(localStorage.getItem("b2known_" + id) || "{}"); } catch(e){ return {}; } }
 function save(id, v){ try { localStorage.setItem("b2known_" + id, JSON.stringify(v)); } catch(e){} }
-window.LEARN = { render, stop: () => { clearInterval(timer); if (rec && rec.state === "recording") rec.stop(); } };
+window.LEARN = { render, renderPoint, stop: () => { clearInterval(timer); if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
 })();
