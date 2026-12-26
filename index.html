@@ -347,10 +347,10 @@ function setMode(m){ mode = m; go(m==="disc" ? DISC[0] : PLANS[0]); }
 function renderSide(){
   $("#modesw").innerHTML = `<button class="${mode==='disc'?'on':''}" onclick="setMode('disc')">Teil 2<br><small>Diskussion</small></button><button class="${mode==='plan'?'on':''}" onclick="setMode('plan')">Teil 3<br><small>Problemlösung</small></button>`;
   let list = "";
-  if (mode==="plan" && BLOCKS>=0) list += `<button class="topic-btn blocks ${cur===BLOCKS?'active':''}" onclick="go(${BLOCKS})"><span class="t">♻ Bausteine</span><span class="p">Sätze für viele Aufgaben</span></button>`;
+  if (mode==="plan" && BLOCKS>=0) list += `<button class="topic-btn blocks ${cur===BLOCKS?'active':''}" onclick="go(${BLOCKS})"><span class="t">♻ Gemeinsame Absätze</span><span class="p">Was in allen Aufgaben gleich ist</span></button>`;
   (mode==="disc" ? DISC : PLANS).forEach((i,n)=>{
     const t = TOPICS[i], p = progress(i), N = t.sections.length;
-    list += `<button class="topic-btn ${i===cur?'active':''}" onclick="go(${i})"><span class="t">${n+1}. ${esc(t.title)}</span><span class="p">${p}/${N} gelernt</span><div class="bar"><i style="width:${p/N*100}%"></i></div></button>`;
+    list += `<button class="topic-btn ${i===cur?'active':''}" onclick="go(${i})"><span class="t">${n+1}. ${esc(t.title)}</span>${t.type==="plan" && window.LEARN ? `<span class="p" style="color:#e0a26b">${LEARN.pointsOf(TOPICS,t).map(x=>x.split(" ")[0]).join(" ")}</span>` : ""}<span class="p">${p}/${N} gelernt</span><div class="bar"><i style="width:${p/N*100}%"></i></div></button>`;
   });
   $("#topics").innerHTML = list;
   const opts = [];
@@ -407,6 +407,7 @@ function renderPlan(){
   const t = TOPICS[cur];
   let h = `<div class="eyebrow">Aufgabe ${PLANS.indexOf(cur)+1} von ${PLANS.length} · Teil 3: Problemlösung</div>
   <h1>${wrap(t.title, cur+"|t")}</h1><p class="h1-en">${esc(t.en)}</p>
+  ${window.LEARN ? `<div class="legend" style="margin-bottom:12px">♻ <b>Gemeinsame Planungspunkte in dieser Aufgabe:</b> ${LEARN.pointsOf(TOPICS,t).join(" · ") || "keine – persönliche Situation"} · <a href="#" onclick="openBlockTop();return false">alle ansehen</a></div>` : ""}
   <div class="${showEn?'show-en':''}"><div class="taskbox"><b>Aufgabe:</b><p>${wrap(t.task, cur+"|task")}</p><p class="en">${esc(t.task_en)}</p></div></div>
   <div class="actions">
     <button class="btn primary" onclick="P.open(${cur},'lesson')">▶ Dialog anhören</button>
@@ -434,8 +435,10 @@ function renderPlan(){
 }
 function renderBlocks(){
   const t = TOPICS[cur];
-  let h = `<div class="eyebrow">Teil 3: Problemlösung</div><h1>♻ Bausteine</h1>
-  <p class="h1-en">Reusable sentences: learn them once, use them in many tasks</p>
+  let h = `<div class="eyebrow">Teil 3: Problemlösung</div><h1>♻ Gemeinsame Absätze</h1>
+  <p class="h1-en">The paragraphs that repeat in the tasks – learn them once</p>
+  <div id="commonBox"></div>
+  <h2 class="grp" style="margin-top:34px">Weitere Bausteine</h2>
   <div class="actions"><button class="btn primary" onclick="P.open(${cur},'lesson')">▶ Alle anhören</button><button class="btn" onclick="P.open(${cur},'shadow')">🗣️ Nachsprechen</button>${enBtn()}</div>
   <div id="voiceBanner"></div>
   <div class="legend">Diese Sätze kann sie in vielen Aufgaben benutzen. Unter jedem Baustein steht, in welchen Aufgaben er vorkommt. Ein Klick öffnet die Aufgabe genau an dieser Stelle.</div>
@@ -456,6 +459,8 @@ function renderBlocks(){
     });
   });
   $("#main").innerHTML = h + `</div>`;
+  LEARN.renderCommon($("#commonBox"), TOPICS, { say: (k, text, voice, onWord, onEnd) => say(k, text, { voice, onWord, onEnd: onEnd || (()=>{}) }),
+    wrap: (text, n) => wrap(text, cur+"|L|"+n), hl: "speaking", en: showEn, open: (ti, si, k) => openAt(ti, si, k) });
 }
 function renderMain(){
   const t = TOPICS[cur];
@@ -467,6 +472,7 @@ function renderMain(){
 }
 function flash(el){ if(!el) return; el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.remove("flash"); el.offsetWidth; el.classList.add("flash"); }
 function openAt(ti,si,k){ go(ti, true); flash(document.getElementById(`s-${si}-${k}`)); }
+function openBlockTop(){ go(BLOCKS); }
 function openBlock(bi){ go(BLOCKS, true); flash(document.getElementById(`b-${bi}`)); }
 function go(i, keepScroll){
   cur = i; mode = TOPICS[i].type ? "plan" : "disc";

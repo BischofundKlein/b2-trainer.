@@ -281,6 +281,91 @@ function renderPoint(root, t, api){
   LEARN._stopPoint = () => { tok++; };
 }
 
+/* ---------- Teil 3: paragraphs that repeat across the tasks ---------- */
+const COMMON = [
+ ["Anfang", "▶", "Einstieg", "Opening", /^(Was hältst du davon, wenn wir das zusammen planen\?)$/],
+ ["Anfang", "🤝", "Zusagen", "Agreeing to help", /^(Gute Idee, ich bin dabei!)$/],
+ ["Anfang", "📋", "Vorgehen", "How we'll go about it", /^(Lass uns Punkt für Punkt vorgehen|Am besten besprechen wir alles der Reihe nach|Lass uns die wichtigsten Punkte nacheinander besprechen)/],
+ ["Planung", "📍", "Ort", "Place", /^(Was den Ort angeht, würde ich )(.+)( vorschlagen, weil dort genug Platz für alle ist.*)$/, "[Ort]"],
+ ["Planung", "📅", "Termin", "Date", /^(Was den Termin betrifft, finde ich )(.+)( am besten, denn dann haben die meisten Leute Zeit.*)$/, "[Termin]"],
+ ["Planung", "🎉", "Programm", "Programme", /^(Bezüglich des Programms schlage ich vor, )(.+)(, damit es für alle interessant und abwechslungsreich wird\.)$/, "[was wir machen]"],
+ ["Planung", "💻", "Technik", "Technology", /^(Bezüglich der Technik schlage ich vor, einen Laptop.*)$/],
+ ["Planung", "📢", "Werbung", "Advertising", /^(Was die Werbung angeht, würde ich vorschlagen, dass wir Plakate in der Stadt.*)$/],
+ ["Planung", "💶", "Finanzierung", "Financing", /^(Was die Finanzierung betrifft, finde ich es wichtig.*)$/],
+ ["Planung", "🍽️", "Essen", "Food", /^(Bezüglich des Essens schlage ich vor, ein kleines Buffet.*)$/],
+ ["Planung", "🥤", "Getränke", "Drinks", /^(Was die Getränke angeht, wäre es sinnvoll.*)$/],
+ ["Planung", "🙋", "Helfer", "Helpers", /^(Was die Helfer betrifft, finde ich es wichtig.*)$/],
+ ["Planung", "✉️", "Einladung", "Invitation", /^(Was die Einladung angeht, würde ich vorschlagen, eine Chatgruppe.*)$/],
+ ["Planung", "🪙", "Kosten", "Costs", /^(Was die Kosten betrifft, finde ich es fair.*)$/],
+ ["Ende", "⚠️", "Einwand: Erlaubnis", "Objection: permission", /^(Allerdings müssen wir noch klären, ob wir dafür eine Erlaubnis brauchen\..*)$/],
+ ["Ende", "✅", "Antwort auf den Einwand", "Answering the objection", /^(Gute Idee, ich frage gleich morgen nach.*)$/],
+ ["Ende", "🗂️", "Aufgaben verteilen", "Dividing up the tasks", /^(Lass uns jetzt die Aufgaben verteilen\.)$/],
+ ["Ende", "🏁", "Abschluss", "Wrapping up", /^(Dann haben wir alles besprochen\.)$/],
+ ["Ende", "⏰", "Treffen vereinbaren", "Arranging to meet", /^(Perfekt! Wann treffen wir uns, um alles noch einmal zu besprechen\?)$/],
+ ["Ende", "👋", "Zusagen & Tschüss", "Confirming & goodbye", /^(Ja, das passt mir gut\.)$/],
+];
+// returns [{grp, icon, title, en, tpl, ex:[de,en], uses:[[ti,si,k]], key, voice}]
+function common(TOPICS){
+  const plans = TOPICS.map((t, i) => [t, i]).filter(([t]) => t.type === "plan");
+  return COMMON.map(([grp, icon, title, en, re, slot]) => {
+    const uses = []; let ex = null, key = null, voice = null;
+    plans.forEach(([t, ti]) => {
+      let hit = null;
+      t.sections.forEach(([who, _w, ss], si) => ss.forEach(([de, den], k) => { if (!hit && re.test(de)) hit = [si, k, de, den, who]; }));
+      if (hit) { uses.push([ti, hit[0], hit[1]]); if (!ex) { ex = [hit[2], hit[3]]; key = t.id + "/" + hit[0] + "_" + hit[1]; voice = hit[4] === "Person A" ? "florian" : "seraphina"; } }
+    });
+    let tpl = ex ? ex[0] : "";
+    if (ex && slot) { const m = ex[0].match(re); tpl = m[1] + slot + m[3]; }
+    return { grp, icon, title, en, tpl, ex, uses, key, voice, slot: !!slot, re };
+  }).filter(c => c.uses.length >= 2);
+}
+// short labels of the planning points one task contains
+function pointsOf(TOPICS, t){
+  return COMMON.filter(c => c[0] === "Planung" && t.sections.some(([, , ss]) => ss.some(([de]) => c[4].test(de)))).map(c => c[1] + " " + c[2]);
+}
+let cstyle = false;
+const CCSS = `
+.cm-intro{background:#211c17;color:#efe6d8;border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.cm-intro b{color:#f3c99d}
+.cm-grp{font-family:Fraunces,serif;font-size:21px;margin:20px 0 10px}
+.cm-c{background:#fffdf9;border:1px solid #e6ddd0;border-radius:16px;padding:12px 16px;margin-bottom:10px}
+.cm-h{display:flex;align-items:center;gap:10px}
+.cm-i{font-size:22px;width:30px;text-align:center;flex:none}
+.cm-t{flex:1;font-weight:700;font-size:17px}
+.cm-t small{font-weight:400;color:#6f665b;font-size:13px;margin-left:6px}
+.cm-n{background:#e1efe7;color:#2f6b4f;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.cm-s{font-size:16.5px;line-height:1.6;margin:8px 0 2px}
+.cm-slot{background:#fff1d6;color:#8b2e2e;font-weight:700;border-radius:6px;padding:0 4px}
+.cm-uses summary{cursor:pointer;color:#8b2e2e;font-weight:600;font-size:14px;margin-top:6px}
+.cm-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cm-chips button{border:1px solid #e6ddd0;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer}
+`;
+function renderCommon(root, TOPICS, api){
+  if (!cstyle) { const st = document.createElement("style"); st.textContent = CSS + CCSS; document.head.appendChild(st); cstyle = true; }
+  const list = common(TOPICS), plans = TOPICS.filter(t => t.type === "plan").length;
+  window.LEARN_EN = [];
+  const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
+  const GR = { Anfang: ["1 · Am Anfang", "Opening"], Planung: ["2 · Die Planungspunkte", "The planning points – the same sentence in every task, only the part in [brackets] changes"], Ende: ["3 · Am Ende", "Closing"] };
+  let h = `<div class="cm-intro">♻ <b>Gemeinsame Absätze in Teil 3.</b> Diese Sätze kommen in vielen Aufgaben <b>wortgleich</b> vor. Wer sie auswendig kann, hat den größten Teil jeder Aufgabe schon gelernt. Die Zahl zeigt, in wie vielen der ${plans} Aufgaben der Satz vorkommt.</div>`;
+  let g = "";
+  list.forEach((c, n) => {
+    if (c.grp !== g) { g = c.grp; h += `<h2 class="cm-grp">${GR[g][0]}<small style="display:block;font-family:Inter,sans-serif;font-size:13px;font-weight:400;color:#6f665b">${GR[g][1]}</small></h2>`; }
+    let sent;
+    if (c.slot) { const [a, b] = c.tpl.split(/\[[^\]]+\]/); const sl = c.tpl.match(/\[[^\]]+\]/)[0]; sent = esc(a) + `<span class="cm-slot">${esc(sl)}</span>` + esc(b); }
+    else sent = api.wrap(c.ex[0], ctx(c.ex[1]));
+    h += `<div class="cm-c" id="cm-${n}"><div class="cm-h"><div class="cm-i">${c.icon}</div><div class="cm-t">${esc(c.title)}<small>${esc(c.en)}</small></div><span class="cm-n">${c.uses.length} / ${plans}</span><button class="ln-say" data-cm="${n}" aria-label="Vorlesen">▶</button></div>
+      <div class="cm-s">${sent}</div>${api.en ? `<div class="ln-en">${esc(c.ex[1])}</div>` : ""}
+      <details class="cm-uses"><summary>In diesen Aufgaben anzeigen</summary><div class="cm-chips">${c.uses.map(([ti, si, k]) => `<button data-open="${ti}|${si}|${k}">${esc(TOPICS[ti].title)}</button>`).join("")}</div></details></div>`;
+  });
+  root.innerHTML = h;
+  root.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.cm != null) { const c = list[+b.dataset.cm], el = root.querySelector("#cm-" + b.dataset.cm), spans = [...el.querySelectorAll(".w")];
+      api.say(c.key, c.ex[0], c.voice, i => spans.forEach(s => s.classList.toggle(api.hl, +s.dataset.s <= i && i < +s.dataset.e)), () => spans.forEach(s => s.classList.remove(api.hl))); return; }
+    if (b.dataset.open) { const [ti, si, k] = b.dataset.open.split("|").map(Number); api.open(ti, si, k); }
+  };
+}
+
 function minute(R, withRec){
   clearInterval(timer);
   const big = R.querySelector("#lnBig"), out = R.querySelector("#lnRec");
@@ -306,5 +391,5 @@ function textOf(t, key){
 }
 function store(id){ try { return JSON.parse(localStorage.getItem("b2known_" + id) || "{}"); } catch(e){ return {}; } }
 function save(id, v){ try { localStorage.setItem("b2known_" + id, JSON.stringify(v)); } catch(e){} }
-window.LEARN = { render, renderPoint, stop: () => { clearInterval(timer); if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
+window.LEARN = { render, renderPoint, renderCommon, pointsOf, stop: () => { clearInterval(timer); if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
 })();

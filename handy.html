@@ -149,7 +149,7 @@ const WORD_RE = /[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 let TOPICS = [], DICT = {}, done = store.get("b2done", {}), showEn = store.get("m_en", false);
-let tab = store.get("m_tab", "disc"), cur = -1, view = "disc";
+let tab = store.get("m_tab", "disc"), cur = -1, view = "disc", pendingFocus = null;
 let opts = Object.assign({ voice:"seraphina", rate:1, pause:1 }, store.get("m_opts", {}));
 
 /* ---------- load the same data as the main page ---------- */
@@ -201,10 +201,10 @@ function route(){
   const i = TOPICS.findIndex(t=>t.id===id);
   if (i >= 0) { cur = i; tab = kind(TOPICS[i]); renderTopic(); }
   else { cur = -1; renderHome(); }
-  window.scrollTo(0,0);
+  if (!pendingFocus) window.scrollTo(0,0);
 }
 function renderTabs(){
-  const T = [["disc","Teil 2","Diskussion"],["plan","Teil 3","Problemlösung"],["blocks","♻","Bausteine"]];
+  const T = [["disc","Teil 2","Diskussion"],["plan","Teil 3","Problemlösung"],["blocks","♻","Gemeinsam"]];
   $("#tabs").style.display = cur < 0 ? "flex" : "none";
   $("#tabs").innerHTML = T.map(([k,a,b])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${a}<small>${b}</small></button>`).join("");
 }
@@ -213,9 +213,10 @@ function renderHome(){
   const list = ofTab(tab);
   if (tab === "blocks") { const i = list[0][1]; location.hash = TOPICS[i].id; return; }
   let h = `<p class="hint">${tab==="disc" ? "17 Themen · tippe ein Thema an" : "47 Aufgaben · Person A und Person B"}</p>`;
+  if (tab === "plan") h += `<button class="card" data-tab="blocks" style="background:#211c17;color:#efe6d8;border:0"><div class="t">♻ Gemeinsame Absätze</div><div class="e" style="color:#cdbba7">Diese Sätze sind in vielen Aufgaben gleich – zuerst lernen!</div></button>`;
   list.forEach(([t,i],n)=>{
     const N = t.sections.length, p = t.sections.filter((_,si)=>done[t.id+":"+si]).length;
-    h += `<button class="card" data-go="${esc(t.id)}"><span class="n">${p}/${N}</span><div class="t">${n+1}. ${esc(t.title)}</div><div class="e">${esc(t.en)}</div><div class="pg"><i style="width:${p/N*100}%"></i></div></button>`;
+    h += `<button class="card" data-go="${esc(t.id)}"><span class="n">${p}/${N}</span><div class="t">${n+1}. ${esc(t.title)}</div><div class="e">${esc(t.en)}</div>${t.type==="plan" ? `<div class="e" style="color:#8b2e2e;font-weight:600">${LEARN.pointsOf(TOPICS,t).map(x=>x.split(" ")[0]).join(" ") || "persönliche Situation"}</div>` : ""}<div class="pg"><i style="width:${p/N*100}%"></i></div></button>`;
   });
   $("#main").innerHTML = h;
 }
@@ -253,12 +254,16 @@ function renderTopic(keep){
         ss.map(([de,en],j)=>sentHTML(si,j,de,en,(mode==="exam" && b)?"hide":"")).join("") + `</div>`;
     });
   } else {
-    h += `<h2 class="title">♻ Bausteine</h2><p class="sub">Sätze, die in vielen Aufgaben passen</p>`;
+    h += `<h2 class="title">♻ Gemeinsame Absätze</h2><p class="sub">Was in den Aufgaben gleich ist</p><div id="commonBox"></div><h2 class="title" style="font-size:21px;margin-top:24px">Weitere Bausteine</h2>`;
     t.sections.forEach(([n,ne,ss],si)=>{
       h += `<div class="box"><div class="bh"><div class="num">♻</div><div class="bt">${esc(n)}<small>${esc(ne)}</small></div></div>` + ss.map(([de,en],j)=>sentHTML(si,j,de,en)).join("") + `</div>`;
     });
   }
   $("#main").innerHTML = h + `</div>`;
+  if (k === "blocks" && $("#commonBox")) LEARN.renderCommon($("#commonBox"), TOPICS, { say: (key, text, voice, onWord, onEnd) => say(key, text, voice, onWord, onEnd || (()=>{})),
+    wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn, open: (ti, si, kk) => { pendingFocus = [si, kk]; location.hash = TOPICS[ti].id; } });
+  if (pendingFocus) { const [fs, fk] = pendingFocus, el = document.getElementById(`s-${fs}-${fk}`); pendingFocus = null;
+    if (el) setTimeout(() => { const i = queue.findIndex(x => x.si === fs && x.k === fk); if (i >= 0) { qi = i; showNow(); } el.scrollIntoView({block:"center"}); }, 50); }
   renderModes(); buildQueue(); if (!keep) qi = 0; qi = Math.min(qi, queue.length-1); showNow();
   $("#player").classList.add("show");
 }
