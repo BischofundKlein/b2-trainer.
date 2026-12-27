@@ -366,6 +366,52 @@ function renderCommon(root, TOPICS, api){
   };
 }
 
+/* ---------- warm-up paragraphs, identical in every topic of a part ---------- */
+const FCSS = `
+.fl{border:2px solid #2f6b4f;background:#f4faf6;border-radius:18px;padding:12px 16px;margin-bottom:16px}
+.fl>summary{cursor:pointer;font-weight:700;font-size:16px;color:#2f6b4f;list-style:none;display:flex;align-items:center;gap:8px}
+.fl>summary::-webkit-details-marker{display:none}
+.fl>summary small{font-weight:400;color:#6f665b;font-size:13px}
+.fl>summary .tg{margin-left:auto;font-size:13px;color:#2f6b4f}
+.fl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:10px}
+.fl-p{background:#fff;border:1px solid #cfe3d6;border-radius:14px;padding:12px 14px}
+.fl-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fl-h b{flex:1;font-size:15.5px}
+.fl-h b small{display:block;font-weight:400;font-size:12.5px;color:#6f665b}
+.fl-t{font-size:16.5px;line-height:1.65}
+.fl-s{border-radius:6px}
+.fl-s.cur{background:#fff4d1}
+`;
+let fstyle = false, ftok = 0;
+function renderFill(root, kind, paras, api){
+  if (!style) { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); style = true; }
+  if (!fstyle) { const st = document.createElement("style"); st.textContent = FCSS; document.head.appendChild(st); fstyle = true; }
+  window.FILL_EN = [];
+  const ctx = en => (window.FILL_EN.push(en), window.FILL_EN.length - 1);
+  let open = true; try { open = localStorage.getItem("fill_closed_" + kind) !== "1"; } catch(e){}
+  let h = `<details class="fl" ${open ? "open" : ""}><summary>💬 Startsätze <small>– in ${kind === "disc" ? "allen 17 Themen" : "allen 47 Aufgaben"} gleich · helfen beim Anfangen und Zeit gewinnen</small><span class="tg">${open ? "▲" : "▼"}</span></summary><div class="fl-g">`;
+  paras.forEach((p, pi) => {
+    h += `<div class="fl-p"><div class="fl-h"><b>${pi === 0 ? "1️⃣" : "2️⃣"} ${esc(p.title)}<small>${esc(p.en)}</small></b><button class="ln-say" data-fp="${pi}" aria-label="Anhören">▶</button></div><div class="fl-t">` +
+      p.s.map(([de, en], k) => `<span class="fl-s" id="fl-${kind}-${pi}-${k}">${api.wrap(de, ctx(en))}</span>`).join(" ") +
+      (api.en ? `<div class="ln-en">${esc(p.s.map(x => x[1]).join(" "))}</div>` : "") + `</div></div>`;
+  });
+  root.innerHTML = h + `</div></details>`;
+  const D = root.querySelector("details");
+  D.addEventListener("toggle", () => { try { localStorage.setItem("fill_closed_" + kind, D.open ? "0" : "1"); } catch(e){} D.querySelector(".tg").textContent = D.open ? "▲" : "▼"; });
+  D.addEventListener("click", e => {
+    const b = e.target.closest("[data-fp]"); if (!b) return;
+    e.preventDefault(); const pi = +b.dataset.fp, my = ++ftok, S = paras[pi].s;
+    const step = k => {
+      if (my !== ftok || k >= S.length) { D.querySelectorAll(".fl-s.cur").forEach(x => x.classList.remove("cur")); return; }
+      const el = D.querySelector(`#fl-${kind}-${pi}-${k}`), spans = [...el.querySelectorAll(".w")];
+      D.querySelectorAll(".fl-s.cur").forEach(x => x.classList.remove("cur")); el.classList.add("cur");
+      api.say(`fill/${kind}_${pi}_${k}`, S[k][0], "seraphina", i => spans.forEach(s => s.classList.toggle(api.hl, +s.dataset.s <= i && i < +s.dataset.e)),
+        () => { spans.forEach(s => s.classList.remove(api.hl)); setTimeout(() => step(k + 1), 350); });
+    };
+    step(0);
+  });
+}
+
 function minute(R, withRec){
   clearInterval(timer);
   const big = R.querySelector("#lnBig"), out = R.querySelector("#lnRec");
@@ -391,5 +437,5 @@ function textOf(t, key){
 }
 function store(id){ try { return JSON.parse(localStorage.getItem("b2known_" + id) || "{}"); } catch(e){ return {}; } }
 function save(id, v){ try { localStorage.setItem("b2known_" + id, JSON.stringify(v)); } catch(e){} }
-window.LEARN = { render, renderPoint, renderCommon, pointsOf, stop: () => { clearInterval(timer); if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
+window.LEARN = { render, renderPoint, renderCommon, renderFill, pointsOf, stop: () => { clearInterval(timer); ftok++; if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
 })();

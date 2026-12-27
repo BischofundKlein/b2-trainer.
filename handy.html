@@ -148,7 +148,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const WORD_RE = /[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*/g;
 const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
                 set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
-let TOPICS = [], DICT = {}, done = store.get("b2done", {}), showEn = store.get("m_en", false);
+let TOPICS = [], FILL = null, DICT = {}, done = store.get("b2done", {}), showEn = store.get("m_en", false);
 let tab = store.get("m_tab", "disc"), cur = -1, view = "disc", pendingFocus = null;
 let opts = Object.assign({ voice:"seraphina", rate:1, pause:1 }, store.get("m_opts", {}));
 
@@ -157,7 +157,7 @@ async function load(){
   try {
     const html = await (await fetch("index.html", {cache:"no-cache"})).text();
     const m = html.match(/<script type="application\/json" id="data">\n([\s\S]*?)\n<\/script>/);
-    TOPICS = JSON.parse(m[1].replace(/<\\\//g, "</")).topics;
+    const D = JSON.parse(m[1].replace(/<\\\//g, "</")); TOPICS = D.topics; FILL = D.fillers || null;
     const a = html.indexOf("const DICT = {"), b = html.indexOf("};", a);
     try { DICT = JSON.parse(html.slice(a + 13, b + 1)); } catch(e){ DICT = {}; }
   } catch(e){
@@ -230,9 +230,10 @@ function renderTopic(keep){
   if (k==="disc") {
     const list = ofTab("disc");
     h += `<div class="eyebrow">Thema ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>
-      <div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='point'?'on':''}" data-view="point">🎯 Kurz</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
+      <div id="fillBox"></div><div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='point'?'on':''}" data-view="point">🎯 Kurz</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
     if ((view === "learn" && t.learn) || (view === "point" && t.point)) {
       $("#main").innerHTML = h + `<div id="learnBox"></div></div>`;
+      mountFill("disc");
       $("#player").classList.remove("show");
       LEARN[view === "point" ? "renderPoint" : "render"]($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
       return;
@@ -247,7 +248,7 @@ function renderTopic(keep){
   } else if (k==="plan") {
     const list = ofTab("plan");
     h += `<div class="eyebrow">Aufgabe ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>
-      <div class="box task"><b>Aufgabe:</b> ${wrap(t.task,"task")}<div class="en">${esc(t.task_en)}</div></div>`;
+      <div class="box task"><b>Aufgabe:</b> ${wrap(t.task,"task")}<div class="en">${esc(t.task_en)}</div></div><div id="fillBox"></div>`;
     t.sections.forEach(([who,_w,ss],si)=>{
       const b = who==="Person B", d = done[t.id+":"+si];
       h += `<div class="turn ${b?'b':''}" id="turn-${si}"><div class="who"><i>${b?'B':'A'}</i>${who}<span style="flex:1"></span><button class="chk" data-done="${si}" style="padding:2px 8px;font-size:12px">${d?'✓':'Gelernt?'}</button></div>` +
@@ -260,6 +261,7 @@ function renderTopic(keep){
     });
   }
   $("#main").innerHTML = h + `</div>`;
+  if (k !== "blocks") mountFill(k);
   if (k === "blocks" && $("#commonBox")) LEARN.renderCommon($("#commonBox"), TOPICS, { say: (key, text, voice, onWord, onEnd) => say(key, text, voice, onWord, onEnd || (()=>{})),
     wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn, open: (ti, si, kk) => { pendingFocus = [si, kk]; location.hash = TOPICS[ti].id; } });
   if (pendingFocus) { const [fs, fk] = pendingFocus, el = document.getElementById(`s-${fs}-${fk}`); pendingFocus = null;
@@ -268,6 +270,8 @@ function renderTopic(keep){
   $("#player").classList.add("show");
 }
 
+function mountFill(kind){ const el = $("#fillBox"); if (!el || !FILL || !window.LEARN) return;
+  LEARN.renderFill(el, kind, FILL[kind], { say: (k, text, voice, onWord, onEnd) => say(k, text, voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "F|"+n), hl: "sp", en: showEn }); }
 /* ---------- audio ---------- */
 const audio = new Audio(); audio.preload = "auto";
 let rafId = 0, playing = false, token = 0, qi = 0, queue = [], mode = "read", timer = null;
@@ -388,6 +392,7 @@ function ctxEn(c){
   const t = TOPICS[cur]; if (!t) return "";
   if (c==="t") return t.en; if (c==="task") return t.task_en || "";
   if (c.startsWith("L|")) return (window.LEARN_EN||[])[+c.slice(2)] || "";
+  if (c.startsWith("F|")) return (window.FILL_EN||[])[+c.slice(2)] || "";
   const [si,k] = c.split("|");
   if (si==="sum") return t.summary[+k][1];
   return t.sections[+si][2][+k][1];

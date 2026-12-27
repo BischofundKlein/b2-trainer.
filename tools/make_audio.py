@@ -33,6 +33,10 @@ def load_items():
     m = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S)
     data = json.loads(m.group(1).replace("<\\/", "</"))
     items = {"test": (TEST, ALL)}
+    for kind, paras in (data.get("fillers") or {}).items():
+        for pi, para in enumerate(paras):
+            for k, (de, _en) in enumerate(para["s"]):
+                items[f"fill/{kind}_{pi}_{k}"] = (de, ("seraphina",))
     for t in data["topics"]:
         typ = t.get("type")
         voices = ALL if not typ else DUO
