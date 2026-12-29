@@ -214,7 +214,7 @@ function renderHome(){
   setBar("B2 Mündlich", false); renderTabs(); $("#player").classList.remove("show");
   const list = ofTab(tab);
   if (tab === "blocks") { const i = list[0][1]; location.hash = TOPICS[i].id; return; }
-  let h = `<p class="hint">${tab==="disc" ? "17 Themen · tippe ein Thema an" : "47 Aufgaben · Person A und Person B"}</p>`;
+  let h = `<p class="hint">${tab==="disc" ? "29 Themen · tippe ein Thema an" : "47 Aufgaben · Person A und Person B"}</p>`;
   if (tab === "plan") h += `<button class="card" data-tab="blocks" style="background:#211c17;color:#efe6d8;border:0"><div class="t">♻ Gemeinsame Absätze</div><div class="e" style="color:#cdbba7">Diese Sätze sind in vielen Aufgaben gleich – zuerst lernen!</div></button>`;
   list.forEach(([t,i],n)=>{
     const N = t.sections.length, p = t.sections.filter((_,si)=>done[t.id+":"+si]).length;

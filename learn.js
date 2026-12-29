@@ -231,7 +231,7 @@ function renderPoint(root, t, api){
   const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
   const id = t.id, P = t.point;
   let h = `<div class="pt" id="ptRoot">
-  <div class="pt-head">🎯 <b>Diskussion auf den Punkt:</b> 4 kurze Absätze – in allen 17 Themen mit denselben Satzanfängen. Lerne die Satzanfänge einmal, dann musst du nur noch den Inhalt einsetzen.
+  <div class="pt-head">🎯 <b>Diskussion auf den Punkt:</b> 4 kurze Absätze – in allen 29 Themen mit denselben Satzanfängen. Lerne die Satzanfänge einmal, dann musst du nur noch den Inhalt einsetzen.
    <div class="pt-frames"><span>1</span><span>Der Text handelt von … · Dabei geht es um …</span><span>2</span><span>Erstens steht im Text, dass … · Meiner Meinung nach …, weil …</span><span>3</span><span>Zweitens erwähnt der Autor, dass … · Ich bin der Ansicht, dass …, denn …</span><span>4</span><span>Drittens wird im Text gesagt, dass … · Ich persönlich finde … · Alles in allem …</span></div></div>
   <div class="pt-bar"><button class="ln-b p" data-pt="all">▶ Alles anhören</button><button class="ln-b" data-pt="shadow">🗣️ Nachsprechen</button><button class="ln-b" data-pt="starts">🙈 Nur Satzanfänge</button></div>`;
   P.forEach((para, pi) => {
@@ -389,7 +389,7 @@ function renderFill(root, kind, paras, api){
   window.FILL_EN = [];
   const ctx = en => (window.FILL_EN.push(en), window.FILL_EN.length - 1);
   let open = true; try { open = localStorage.getItem("fill_closed_" + kind) !== "1"; } catch(e){}
-  let h = `<details class="fl" ${open ? "open" : ""}><summary>💬 Startsätze <small>– in ${kind === "disc" ? "allen 17 Themen" : "allen 47 Aufgaben"} gleich · helfen beim Anfangen und Zeit gewinnen</small><span class="tg">${open ? "▲" : "▼"}</span></summary><div class="fl-g">`;
+  let h = `<details class="fl" ${open ? "open" : ""}><summary>💬 Startsätze <small>– in ${kind === "disc" ? "allen 29 Themen" : "allen 47 Aufgaben"} gleich · helfen beim Anfangen und Zeit gewinnen</small><span class="tg">${open ? "▲" : "▼"}</span></summary><div class="fl-g">`;
   paras.forEach((p, pi) => {
     h += `<div class="fl-p"><div class="fl-h"><b>${pi === 0 ? "1️⃣" : "2️⃣"} ${esc(p.title)}<small>${esc(p.en)}</small></b><button class="ln-say" data-fp="${pi}" aria-label="Anhören">▶</button></div><div class="fl-t">` +
       p.s.map(([de, en], k) => `<span class="fl-s" id="fl-${kind}-${pi}-${k}">${api.wrap(de, ctx(en))}</span>`).join(" ") +
