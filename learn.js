@@ -307,7 +307,9 @@ const EZ = [
  ["💡","Grund","reason",["Ganz einfach:","Das Wichtigste ist:"]],
  ["👀","Beispiel","example",["Ein Beispiel:","Bei uns ist es so:"]],
  ["⚖️","Andere Seite","the other side",["Das Problem ist aber:","Trotzdem muss man sagen:"]],
+ ["🙋","Meine Erfahrung","my experience",["Aus meiner Erfahrung:","In meinem Heimatland ist es so:"]],
  ["✅","Vorschlag","suggestion",["Kurz gesagt:","Am Ende heißt das:"]],
+ ["🏁","Fazit","conclusion",["Zum Schluss:","Mein Fazit:"]],
 ];
 let estyle = false;
 function renderEasy(root, t, api){
@@ -318,7 +320,7 @@ function renderEasy(root, t, api){
   const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
   const id = t.id, E = t.easy, full = p => p[0] + " " + p[1];
   let h = `<div class="ez" id="ezRoot">
-  <div class="ez-head">⚡ <b>Einfach sagen:</b> nur 6 kurze Punkte – Thema, Meinung, Grund, Beispiel, andere Seite, Vorschlag. Der <i style="color:#8a8176">graue Anfang</i> ist in allen 32 Themen gleich, nur der <b style="color:#1f1a16">fette Teil</b> ändert sich. Das reicht, um sicher anzufangen – danach redest du einfach mit deinen Füllwörtern weiter.</div>
+  <div class="ez-head">⚡ <b>Einfach sagen:</b> nur 8 kurze Punkte – Thema, Meinung, Grund, Beispiel, andere Seite, meine Erfahrung, Vorschlag, Fazit. Der <i style="color:#8a8176">graue Anfang</i> ist in allen 32 Themen gleich, nur der <b style="color:#1f1a16">fette Teil</b> ändert sich. Das reicht, um sicher anzufangen – danach redest du einfach mit deinen Füllwörtern weiter.</div>
   <div class="pt-bar"><button class="ln-b p" data-ez="all">▶ Alles anhören</button><button class="ln-b" data-ez="shadow">🗣️ Nachsprechen</button><button class="ln-b" data-ez="hide">🙈 Fetten Teil verstecken</button></div>`;
   E.forEach((p, k) => {
     const [ic, ti, tiEn, alts] = EZ[k];
