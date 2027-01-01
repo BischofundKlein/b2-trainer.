@@ -42,6 +42,8 @@ def load_items():
         voices = ALL if not typ else DUO
         for k, (de, _en) in enumerate(t.get("summary", [])):
             items[f"{t['id']}/sum_{k}"] = (de, ALL)
+        for k, (fi, core, _en) in enumerate(t.get("easy", [])):
+            items[f"{t['id']}/E_{k}"] = (fi + " " + core, ("seraphina",))
         for pi, para in enumerate(t.get("point", [])):
             for k, (de, _en) in enumerate(para):
                 items[f"{t['id']}/P_{pi}_{k}"] = (de, ("seraphina",))

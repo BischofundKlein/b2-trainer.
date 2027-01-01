@@ -281,6 +281,81 @@ function renderPoint(root, t, api){
   LEARN._stopPoint = () => { tok++; };
 }
 
+
+/* ---------- Teil 2: ⚡ Einfach – 4 short points, each with a filler phrase ---------- */
+const ECSS = `
+.ez-head{background:#f1f7f2;border:2px solid #2f6b4f;border-radius:18px;padding:14px 18px;margin-bottom:14px;font-size:15.5px;line-height:1.55}
+.ez-head b{color:#2f6b4f}
+.ez-p{background:#fffdf9;border:1px solid #e6ddd0;border-radius:18px;padding:12px 16px;margin-bottom:10px}
+.ez-ph{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ez-n{width:34px;height:34px;border-radius:50%;background:#2f6b4f;color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.ez-t{flex:1;font-weight:700;font-size:15px;color:#2f6b4f}
+.ez-t small{font-weight:400;color:#6f665b;margin-left:6px}
+.ez-s{font-size:21px;line-height:1.55;padding:4px 6px;border-radius:10px}
+.ez-s.cur{background:#fff4d1}
+.ez-s .ez-f{color:#8a8176;font-style:italic}
+.ez-s .ez-c{font-weight:700;color:#1f1a16}
+.ez-alt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:#6f665b;align-items:center}
+.ez-alt i{font-style:normal;background:#eef2ee;border-radius:999px;padding:3px 10px;color:#2f6b4f}
+.ez.hide .ez-c{background:#e6ddd0;color:transparent;border-radius:4px}
+.ez.hide .ez-s.open .ez-c{background:none;color:#1f1a16}
+.ez.hide .ez-s{cursor:pointer}
+`;
+const EZ = [
+ ["🟢","Thema","topic",["Es geht hier um","Im Grunde geht es um"]],
+ ["💬","Meinung","opinion",["Also ich denke,","Ich glaube,"]],
+ ["💡","Grund","reason",["Ganz einfach:","Das Wichtigste ist:"]],
+ ["✅","Vorschlag","suggestion",["Kurz gesagt:","Am Ende heißt das:"]],
+];
+let estyle = false;
+function renderEasy(root, t, api){
+  if (!style) { const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st); style = true; }
+  if (!estyle) { const st = document.createElement("style"); st.textContent = ECSS; document.head.appendChild(st); estyle = true; }
+  clearInterval(timer);
+  window.LEARN_EN = [];
+  const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
+  const id = t.id, E = t.easy, full = p => p[0] + " " + p[1];
+  let h = `<div class="ez" id="ezRoot">
+  <div class="ez-head">⚡ <b>Einfach sagen:</b> nur 4 kurze Punkte – Thema, Meinung, Grund, Vorschlag. Der <i style="color:#8a8176">graue Anfang</i> ist in allen 29 Themen gleich, nur der <b style="color:#1f1a16">fette Teil</b> ändert sich. Das reicht, um sicher anzufangen – danach redest du einfach mit deinen Füllwörtern weiter.</div>
+  <div class="pt-bar"><button class="ln-b p" data-ez="all">▶ Alles anhören</button><button class="ln-b" data-ez="shadow">🗣️ Nachsprechen</button><button class="ln-b" data-ez="hide">🙈 Fetten Teil verstecken</button></div>`;
+  E.forEach((p, k) => {
+    const [ic, ti, tiEn, alts] = EZ[k];
+    h += `<div class="ez-p"><div class="ez-ph"><div class="ez-n">${ic}</div><div class="ez-t">${k+1}. ${ti}<small>${tiEn}</small></div><button class="ln-say" data-es="${k}" aria-label="Vorlesen">▶</button></div>
+      <div class="ez-s" id="ez-${k}" data-k="${id}/E_${k}">${api.wrap(full(p), ctx(p[2]))}</div>
+      ${api.en ? `<div class="ln-en">${esc(p[2])}</div>` : ""}
+      <div class="ez-alt">oder: ${alts.map(a => `<i>${esc(a)} …</i>`).join("")}</div></div>`;
+  });
+  root.innerHTML = h + `</div>`;
+  const R = root.querySelector("#ezRoot");
+  E.forEach((p, k) => R.querySelectorAll(`#ez-${k} .w`).forEach(w => w.classList.add(+w.dataset.s < p[0].length ? "ez-f" : "ez-c")));
+  let tok = 0;
+  const playOne = (k, next) => {
+    const el = R.querySelector(`#ez-${k}`), spans = [...el.querySelectorAll(".w")];
+    R.querySelectorAll(".ez-s.cur").forEach(x => x.classList.remove("cur")); el.classList.add("cur", "open");
+    api.say(el.dataset.k, full(E[k]), "seraphina", i => spans.forEach(s => s.classList.toggle(api.hl, +s.dataset.s <= i && i < +s.dataset.e)),
+      () => { spans.forEach(s => s.classList.remove(api.hl)); next && next(); });
+  };
+  const run = shadow => {
+    const my = ++tok;
+    const step = k => {
+      if (my !== tok || k >= E.length) { R.querySelectorAll(".ez-s.cur").forEach(x => x.classList.remove("cur")); return; }
+      R.querySelector(`#ez-${k}`).scrollIntoView({ behavior: "smooth", block: "center" });
+      playOne(k, () => { if (my !== tok) return; setTimeout(() => step(k + 1), shadow ? full(E[k]).split(" ").length * 600 + 1500 : 500); });
+    };
+    step(0);
+  };
+  R.addEventListener("click", e => {
+    const b = e.target.closest("button, .ez-s");
+    if (!b) return;
+    if (b.dataset.es != null) { tok++; playOne(+b.dataset.es); return; }
+    if (b.dataset.ez === "all") { run(false); return; }
+    if (b.dataset.ez === "shadow") { run(true); return; }
+    if (b.dataset.ez === "hide") { R.classList.toggle("hide"); b.classList.toggle("on"); R.querySelectorAll(".ez-s.open").forEach(x => x.classList.remove("open")); return; }
+    if (b.classList.contains("ez-s") && R.classList.contains("hide")) b.classList.toggle("open");
+  });
+  LEARN._stopPoint = () => { tok++; };
+}
+
 /* ---------- Teil 3: paragraphs that repeat across the tasks ---------- */
 const COMMON = [
  ["Anfang", "▶", "Einstieg", "Opening", /^(Was hältst du davon, wenn wir das zusammen planen\?)$/],
@@ -437,5 +512,5 @@ function textOf(t, key){
 }
 function store(id){ try { return JSON.parse(localStorage.getItem("b2known_" + id) || "{}"); } catch(e){ return {}; } }
 function save(id, v){ try { localStorage.setItem("b2known_" + id, JSON.stringify(v)); } catch(e){} }
-window.LEARN = { render, renderPoint, renderCommon, renderFill, pointsOf, stop: () => { clearInterval(timer); ftok++; if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
+window.LEARN = { render, renderPoint, renderEasy, renderCommon, renderFill, pointsOf, stop: () => { clearInterval(timer); ftok++; if (window.LEARN._stopPoint) window.LEARN._stopPoint(); if (rec && rec.state === "recording") rec.stop(); } };
 })();

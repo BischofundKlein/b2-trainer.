@@ -232,12 +232,12 @@ function renderTopic(keep){
   if (k==="disc") {
     const list = ofTab("disc");
     h += `<div class="eyebrow">Thema ${list.findIndex(([,i])=>i===cur)+1} von ${list.length}</div><h2 class="title">${wrap(t.title,"t")}</h2><p class="sub">${esc(t.en)}</p>
-      <div id="fillBox"></div><div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='point'?'on':''}" data-view="point">🎯 Kurz</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
-    if ((view === "learn" && t.learn) || (view === "point" && t.point)) {
+      <div id="fillBox"></div><div class="ln-tabs"><button class="${view==='disc'?'on':''}" data-view="disc">📖 Diskussion</button><button class="${view==='easy'?'on':''}" data-view="easy">⚡ Einfach</button><button class="${view==='point'?'on':''}" data-view="point">🎯 Kurz</button><button class="${view==='learn'?'on':''}" data-view="learn">🧠 Lernen</button></div>`;
+    if ((view === "learn" && t.learn) || (view === "point" && t.point) || (view === "easy" && t.easy)) {
       $("#main").innerHTML = h + `<div id="learnBox"></div></div>`;
       mountFill("disc");
       $("#player").classList.remove("show");
-      LEARN[view === "point" ? "renderPoint" : "render"]($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
+      LEARN[view === "point" ? "renderPoint" : view === "easy" ? "renderEasy" : "render"]($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
       return;
     }
     if (t.summary) h += `<div class="box sum"><div class="bh"><div class="num">📝</div><div class="bt">Der Text in Stichpunkten<small>Key points – für Punkt 1</small></div></div>` +
