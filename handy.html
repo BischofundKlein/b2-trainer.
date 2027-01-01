@@ -141,8 +141,8 @@ h2.title{font-family:Fraunces,serif;font-size:25px;line-height:1.2;margin:4px 0 
   <div class="note">In Teil 3 spricht Florian Person A und Seraphina Person B.<br>Die Handy-Version benutzt dieselben Texte und Aufnahmen wie die große Version: <a href="./">zur großen Version</a>.</div>
 </div>
 
-<script src="audio/timings.js?v=20270101d"></script>
-<script src="learn.js?v=20270101d"></script>
+<script src="audio/timings.js?v=20270101e"></script>
+<script src="learn.js?v=20270101e"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -273,8 +273,9 @@ function renderTopic(keep){
   $("#player").classList.add("show");
 }
 
+function fillParas(F, kind, t){ return kind === "disc" && t && t.odd && F.discOdd ? [Object.assign({ key: "discOdd_0", odd: true }, F.discOdd[0]), F.disc[1]] : F[kind]; }
 function mountFill(kind){ const el = $("#fillBox"); if (!el || !FILL || !window.LEARN) return;
-  LEARN.renderFill(el, kind, FILL[kind], { say: (k, text, voice, onWord, onEnd) => say(k, text, voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "F|"+n), hl: "sp", en: showEn }); }
+  LEARN.renderFill(el, kind, fillParas(FILL, kind, TOPICS[cur]), { say: (k, text, voice, onWord, onEnd) => say(k, text, voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "F|"+n), hl: "sp", en: showEn }); }
 /* ---------- audio ---------- */
 const audio = new Audio(); audio.preload = "auto";
 let rafId = 0, playing = false, token = 0, qi = 0, queue = [], mode = "read", timer = null;

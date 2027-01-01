@@ -470,7 +470,7 @@ function renderFill(root, kind, paras, api){
   let open = true; try { open = localStorage.getItem("fill_closed_" + kind) !== "1"; } catch(e){}
   let h = `<details class="fl" ${open ? "open" : ""}><summary>💬 Startsätze <small>– in ${kind === "disc" ? "allen 32 Themen" : "allen 47 Aufgaben"} gleich · helfen beim Anfangen und Zeit gewinnen</small><span class="tg">${open ? "▲" : "▼"}</span></summary><div class="fl-g">`;
   paras.forEach((p, pi) => {
-    h += `<div class="fl-p"><div class="fl-h"><b>${pi === 0 ? "1️⃣" : "2️⃣"} ${esc(p.title)}<small>${esc(p.en)}</small></b><button class="ln-say" data-fp="${pi}" aria-label="Anhören">▶</button></div><div class="fl-t">` +
+    h += `<div class="fl-p"><div class="fl-h"><b>${pi === 0 ? "1️⃣" : "2️⃣"} ${esc(p.title)}${p.odd ? " ✨" : ""}<small>${esc(p.en)}</small></b><button class="ln-say" data-fp="${pi}" aria-label="Anhören">▶</button></div><div class="fl-t">` +
       p.s.map(([de, en], k) => `<span class="fl-s" id="fl-${kind}-${pi}-${k}">${api.wrap(de, ctx(en))}</span>`).join(" ") +
       (api.en ? `<div class="ln-en">${esc(p.s.map(x => x[1]).join(" "))}</div>` : "") + `</div></div>`;
   });
@@ -484,7 +484,7 @@ function renderFill(root, kind, paras, api){
       if (my !== ftok || k >= S.length) { D.querySelectorAll(".fl-s.cur").forEach(x => x.classList.remove("cur")); return; }
       const el = D.querySelector(`#fl-${kind}-${pi}-${k}`), spans = [...el.querySelectorAll(".w")];
       D.querySelectorAll(".fl-s.cur").forEach(x => x.classList.remove("cur")); el.classList.add("cur");
-      api.say(`fill/${kind}_${pi}_${k}`, S[k][0], "seraphina", i => spans.forEach(s => s.classList.toggle(api.hl, +s.dataset.s <= i && i < +s.dataset.e)),
+      api.say(`fill/${paras[pi].key ? paras[pi].key : kind + "_" + pi}_${k}`, S[k][0], "seraphina", i => spans.forEach(s => s.classList.toggle(api.hl, +s.dataset.s <= i && i < +s.dataset.e)),
         () => { spans.forEach(s => s.classList.remove(api.hl)); setTimeout(() => step(k + 1), 350); });
     };
     step(0);
