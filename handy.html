@@ -141,8 +141,8 @@ h2.title{font-family:Fraunces,serif;font-size:25px;line-height:1.2;margin:4px 0 
   <div class="note">In Teil 3 spricht Florian Person A und Seraphina Person B.<br>Die Handy-Version benutzt dieselben Texte und Aufnahmen wie die große Version: <a href="./">zur großen Version</a>.</div>
 </div>
 
-<script src="audio/timings.js"></script>
-<script src="learn.js"></script>
+<script src="audio/timings.js?v=20270101c"></script>
+<script src="learn.js?v=20270101c"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -214,7 +214,7 @@ function renderHome(){
   setBar("B2 Mündlich", false); renderTabs(); $("#player").classList.remove("show");
   const list = ofTab(tab);
   if (tab === "blocks") { const i = list[0][1]; location.hash = TOPICS[i].id; return; }
-  let h = `<p class="hint">${tab==="disc" ? "29 Themen · tippe ein Thema an" : "47 Aufgaben · Person A und Person B"}</p>`;
+  let h = `<p class="hint">${tab==="disc" ? "32 Themen · tippe ein Thema an" : "47 Aufgaben · Person A und Person B"}</p>`;
   if (tab === "plan") h += `<button class="card" data-tab="blocks" style="background:#211c17;color:#efe6d8;border:0"><div class="t">♻ Gemeinsame Absätze</div><div class="e" style="color:#cdbba7">Diese Sätze sind in vielen Aufgaben gleich – zuerst lernen!</div></button>`;
   list.forEach(([t,i],n)=>{
     const N = t.sections.length, p = t.sections.filter((_,si)=>done[t.id+":"+si]).length;
@@ -237,7 +237,8 @@ function renderTopic(keep){
       $("#main").innerHTML = h + `<div id="learnBox"></div></div>`;
       mountFill("disc");
       $("#player").classList.remove("show");
-      LEARN[view === "point" ? "renderPoint" : view === "easy" ? "renderEasy" : "render"]($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
+      if (view === "easy" && !LEARN.renderEasy) { $("#learnBox").innerHTML = `<div style="padding:20px;font-size:17px">⚠️ Bitte die Seite neu laden (Strg + F5 / am Handy nach unten ziehen).</div>`; return; }
+    LEARN[view === "point" ? "renderPoint" : view === "easy" ? "renderEasy" : "render"]($("#learnBox"), t, { say: (k, text, voice, onWord, onEnd) => say(k, text, voice || opts.voice, onWord, onEnd || (()=>{})), wrap: (text, n) => wrap(text, "L|"+n), hl: "sp", en: showEn });
       return;
     }
     if (t.summary) h += `<div class="box sum"><div class="bh"><div class="num">📝</div><div class="bt">Der Text in Stichpunkten<small>Key points – für Punkt 1</small></div></div>` +

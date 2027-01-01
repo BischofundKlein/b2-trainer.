@@ -231,7 +231,7 @@ function renderPoint(root, t, api){
   const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
   const id = t.id, P = t.point;
   let h = `<div class="pt" id="ptRoot">
-  <div class="pt-head">🎯 <b>Diskussion auf den Punkt:</b> 4 kurze Absätze – in allen 29 Themen mit denselben Satzanfängen. Lerne die Satzanfänge einmal, dann musst du nur noch den Inhalt einsetzen.
+  <div class="pt-head">🎯 <b>Diskussion auf den Punkt:</b> 4 kurze Absätze – in allen 32 Themen mit denselben Satzanfängen. Lerne die Satzanfänge einmal, dann musst du nur noch den Inhalt einsetzen.
    <div class="pt-frames"><span>1</span><span>Der Text handelt von … · Dabei geht es um …</span><span>2</span><span>Erstens steht im Text, dass … · Meiner Meinung nach …, weil …</span><span>3</span><span>Zweitens erwähnt der Autor, dass … · Ich bin der Ansicht, dass …, denn …</span><span>4</span><span>Drittens wird im Text gesagt, dass … · Ich persönlich finde … · Alles in allem …</span></div></div>
   <div class="pt-bar"><button class="ln-b p" data-pt="all">▶ Alles anhören</button><button class="ln-b" data-pt="shadow">🗣️ Nachsprechen</button><button class="ln-b" data-pt="starts">🙈 Nur Satzanfänge</button></div>`;
   P.forEach((para, pi) => {
@@ -305,6 +305,8 @@ const EZ = [
  ["🟢","Thema","topic",["Es geht hier um","Im Grunde geht es um"]],
  ["💬","Meinung","opinion",["Also ich denke,","Ich glaube,"]],
  ["💡","Grund","reason",["Ganz einfach:","Das Wichtigste ist:"]],
+ ["👀","Beispiel","example",["Ein Beispiel:","Bei uns ist es so:"]],
+ ["⚖️","Andere Seite","the other side",["Das Problem ist aber:","Trotzdem muss man sagen:"]],
  ["✅","Vorschlag","suggestion",["Kurz gesagt:","Am Ende heißt das:"]],
 ];
 let estyle = false;
@@ -316,7 +318,7 @@ function renderEasy(root, t, api){
   const ctx = en => (window.LEARN_EN.push(en), window.LEARN_EN.length - 1);
   const id = t.id, E = t.easy, full = p => p[0] + " " + p[1];
   let h = `<div class="ez" id="ezRoot">
-  <div class="ez-head">⚡ <b>Einfach sagen:</b> nur 4 kurze Punkte – Thema, Meinung, Grund, Vorschlag. Der <i style="color:#8a8176">graue Anfang</i> ist in allen 29 Themen gleich, nur der <b style="color:#1f1a16">fette Teil</b> ändert sich. Das reicht, um sicher anzufangen – danach redest du einfach mit deinen Füllwörtern weiter.</div>
+  <div class="ez-head">⚡ <b>Einfach sagen:</b> nur 6 kurze Punkte – Thema, Meinung, Grund, Beispiel, andere Seite, Vorschlag. Der <i style="color:#8a8176">graue Anfang</i> ist in allen 32 Themen gleich, nur der <b style="color:#1f1a16">fette Teil</b> ändert sich. Das reicht, um sicher anzufangen – danach redest du einfach mit deinen Füllwörtern weiter.</div>
   <div class="pt-bar"><button class="ln-b p" data-ez="all">▶ Alles anhören</button><button class="ln-b" data-ez="shadow">🗣️ Nachsprechen</button><button class="ln-b" data-ez="hide">🙈 Fetten Teil verstecken</button></div>`;
   E.forEach((p, k) => {
     const [ic, ti, tiEn, alts] = EZ[k];
@@ -464,7 +466,7 @@ function renderFill(root, kind, paras, api){
   window.FILL_EN = [];
   const ctx = en => (window.FILL_EN.push(en), window.FILL_EN.length - 1);
   let open = true; try { open = localStorage.getItem("fill_closed_" + kind) !== "1"; } catch(e){}
-  let h = `<details class="fl" ${open ? "open" : ""}><summary>💬 Startsätze <small>– in ${kind === "disc" ? "allen 29 Themen" : "allen 47 Aufgaben"} gleich · helfen beim Anfangen und Zeit gewinnen</small><span class="tg">${open ? "▲" : "▼"}</span></summary><div class="fl-g">`;
+  let h = `<details class="fl" ${open ? "open" : ""}><summary>💬 Startsätze <small>– in ${kind === "disc" ? "allen 32 Themen" : "allen 47 Aufgaben"} gleich · helfen beim Anfangen und Zeit gewinnen</small><span class="tg">${open ? "▲" : "▼"}</span></summary><div class="fl-g">`;
   paras.forEach((p, pi) => {
     h += `<div class="fl-p"><div class="fl-h"><b>${pi === 0 ? "1️⃣" : "2️⃣"} ${esc(p.title)}<small>${esc(p.en)}</small></b><button class="ln-say" data-fp="${pi}" aria-label="Anhören">▶</button></div><div class="fl-t">` +
       p.s.map(([de, en], k) => `<span class="fl-s" id="fl-${kind}-${pi}-${k}">${api.wrap(de, ctx(en))}</span>`).join(" ") +
